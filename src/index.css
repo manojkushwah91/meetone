@@ -1,0 +1,98 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 35 40% 97%;
+    --foreground: 25 35% 12%;
+
+    --card: 38 35% 99%;
+    --card-foreground: 25 35% 12%;
+
+    --popover: 38 35% 99%;
+    --popover-foreground: 25 35% 12%;
+
+    --primary: 153 45% 28%;
+    --primary-foreground: 40 30% 97%;
+
+    --secondary: 32 30% 91%;
+    --secondary-foreground: 25 35% 12%;
+
+    --muted: 35 25% 93%;
+    --muted-foreground: 25 12% 48%;
+
+    --accent: 24 88% 54%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 32 22% 88%;
+    --input: 32 22% 88%;
+    --ring: 153 45% 28%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 35 30% 96%;
+    --sidebar-foreground: 25 20% 30%;
+    --sidebar-primary: 153 45% 28%;
+    --sidebar-primary-foreground: 40 30% 97%;
+    --sidebar-accent: 32 30% 93%;
+    --sidebar-accent-foreground: 25 20% 15%;
+    --sidebar-border: 32 22% 88%;
+    --sidebar-ring: 153 45% 28%;
+  }
+
+  .dark {
+    --background: 25 25% 8%;
+    --foreground: 35 20% 92%;
+    --card: 25 20% 11%;
+    --card-foreground: 35 20% 92%;
+    --popover: 25 20% 11%;
+    --popover-foreground: 35 20% 92%;
+    --primary: 153 45% 40%;
+    --primary-foreground: 25 25% 8%;
+    --secondary: 25 15% 18%;
+    --secondary-foreground: 35 20% 92%;
+    --muted: 25 15% 18%;
+    --muted-foreground: 35 12% 55%;
+    --accent: 24 88% 54%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 25 15% 20%;
+    --input: 25 15% 20%;
+    --ring: 153 45% 40%;
+    --sidebar-background: 25 20% 10%;
+    --sidebar-foreground: 35 15% 90%;
+    --sidebar-primary: 153 45% 40%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 25 15% 16%;
+    --sidebar-accent-foreground: 35 15% 90%;
+    --sidebar-border: 25 15% 20%;
+    --sidebar-ring: 153 45% 40%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent;
+  }
+
+  .glass-card {
+    @apply bg-card/80 backdrop-blur-md border border-border/50 shadow-lg;
+  }
+}

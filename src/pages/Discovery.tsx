@@ -1,0 +1,60 @@
+import { motion } from "framer-motion";
+import { Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import CompanionCard from "@/components/CompanionCard";
+import { companions } from "@/data/mockData";
+import { useState } from "react";
+
+const Discovery = () => {
+  const [search, setSearch] = useState("");
+
+  const filtered = companions.filter(
+    (c) =>
+      c.name.toLowerCase().includes(search.toLowerCase()) ||
+      c.tags.some((t) => t.toLowerCase().includes(search.toLowerCase()))
+  );
+
+  return (
+    <div className="min-h-screen pt-24 pb-16 bg-background">
+      <div className="container mx-auto px-4">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="mb-10"
+        >
+          <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2">
+            Discover Companions
+          </h1>
+          <p className="text-muted-foreground text-lg mb-6">
+            Find someone great to talk to. No swiping — just meaningful matches.
+          </p>
+
+          <div className="relative max-w-md">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search by name or interest..."
+              className="pl-10 rounded-xl bg-card border-border"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+        </motion.div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filtered.map((c, i) => (
+            <CompanionCard key={c.id} companion={c} index={i} />
+          ))}
+        </div>
+
+        {filtered.length === 0 && (
+          <div className="text-center py-20 text-muted-foreground">
+            No companions found. Try a different search.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Discovery;
