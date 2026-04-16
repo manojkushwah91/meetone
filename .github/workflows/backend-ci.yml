@@ -12,25 +12,17 @@ on:
     paths:
       - 'backend/**'
 
+# 🟢 ADDED: Permissions so the test reporter can write the UI report
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
 jobs:
   test:
     runs-on: ubuntu-latest
     
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ROOT_PASSWORD: rootpassword
-          MYSQL_DATABASE: meetone_test
-          MYSQL_USER: meetone
-          MYSQL_PASSWORD: meetonepass
-        options: >-
-          --health-cmd="mysqladmin ping"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=5
-        ports:
-          - 3306:3306
+    # 🟢 REMOVED: MySQL service block (tests now use fast in-memory H2)
 
     steps:
     - name: Checkout code
@@ -49,15 +41,10 @@ jobs:
         key: ${{ runner.os }}-m2-${{ hashFiles('backend/pom.xml') }}
         restore-keys: ${{ runner.os }}-m2
 
-    # UPDATED: Pointed Maven to the backend folder
+    # 🟢 REMOVED: MySQL env variables. Now it just runs the H2 tests cleanly.
     - name: Run tests
       run: mvn -f backend/pom.xml test
-      env:
-        SPRING_DATASOURCE_URL: jdbc:mysql://localhost:3306/meetone_test
-        SPRING_DATASOURCE_USERNAME: meetone
-        SPRING_DATASOURCE_PASSWORD: meetonepass
 
-    # UPDATED: Pointed test reporter to the backend target folder
     - name: Generate test report
       uses: dorny/test-reporter@v1
       if: success() || failure()
@@ -87,7 +74,6 @@ jobs:
         key: ${{ runner.os }}-m2-${{ hashFiles('backend/pom.xml') }}
         restore-keys: ${{ runner.os }}-m2
 
-    # UPDATED: Pointed Maven build to the backend folder
     - name: Build application
       run: mvn -f backend/pom.xml clean package -DskipTests
 
