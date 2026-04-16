@@ -1,5 +1,50 @@
-# Logs
-logs
+# =============================================================================
+# SECURITY - NEVER COMMIT THESE
+# =============================================================================
+# Tokens and credentials
+*.token
+*_token.txt
+jwt_token.txt
+companion_token.txt
+*.key
+*.pem
+*.p12
+.env
+.env.local
+.env.*.local
+.env.development
+.env.test
+.env.production
+secrets/
+credentials/
+
+# Session data
+session_id.txt
+*.session
+
+# =============================================================================
+# BUILD ARTIFACTS
+# =============================================================================
+# Maven/Gradle
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+build/
+.gradle/
+
+# Node.js
+node_modules/
+dist/
+dist-ssr/
+*.local
+bun.lockb
+package-lock.json?backup
+
+# =============================================================================
+# LOGS
+# =============================================================================
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -7,18 +52,50 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
+# =============================================================================
+# IDE & EDITOR
+# =============================================================================
 .vscode/*
 !.vscode/extensions.json
-.idea
+!.vscode/settings.json
+!.vscode/launch.json
+.idea/
+*.iml
+*.iws
 .DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+*.swp
+*.swo
+*~
+
+# =============================================================================
+# TESTING & COVERAGE
+# =============================================================================
+coverage/
+.nyc_output/
+*.lcov
+
+# =============================================================================
+# MISC
+# =============================================================================
+*.tmp
+*.temp
+*.bak
+*.backup
+*.orig
+.cache/
+.parcel-cache/
+.eslintcache
+.stylelintcache
+
+# =============================================================================
+# OS FILES
+# =============================================================================
+Thumbs.db
+ ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
