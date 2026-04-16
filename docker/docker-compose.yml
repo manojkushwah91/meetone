@@ -6,10 +6,10 @@ services:
     image: mysql:8.0
     container_name: meetone-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: meetone
-      MYSQL_USER: meetone
-      MYSQL_PASSWORD: meetonepass
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-meetone}
+      MYSQL_USER: ${MYSQL_USER:-meetone}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     ports:
       - "3306:3306"
     volumes:
@@ -26,11 +26,11 @@ services:
       dockerfile: docker/Dockerfile.backend
     container_name: meetone-backend
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/meetone?createDatabaseIfNotExist=true
-      SPRING_DATASOURCE_USERNAME: meetone
-      SPRING_DATASOURCE_PASSWORD: meetonepass
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-meetone}?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-meetone}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      JWT_SECRET: ${JWT_SECRET:-your-256-bit-secret-key-here-for-development-only}
+      JWT_SECRET: ${JWT_SECRET}
     ports:
       - "8080:8080"
     depends_on:

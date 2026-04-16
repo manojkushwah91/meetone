@@ -1,0 +1,29 @@
+# Environment files - NEVER COMMIT THESE
+.env
+.env.local
+.env.*.local
+.env.development
+.env.test
+.env.production
+
+# Build artifacts
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+build/
+*.class
+
+# IDE files
+.idea/
+*.iml
+*.iws
+.vscode/
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
