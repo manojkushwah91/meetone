@@ -3,8 +3,14 @@ name: Backend CI/CD
 on:
   push:
     branches: [ main, develop ]
+    paths:
+      - 'backend/**'
+      - 'docker/Dockerfile.backend'
+      - '.github/workflows/backend-ci.yml'
   pull_request:
     branches: [ main ]
+    paths:
+      - 'backend/**'
 
 jobs:
   test:
@@ -40,22 +46,24 @@ jobs:
       uses: actions/cache@v3
       with:
         path: ~/.m2
-        key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+        key: ${{ runner.os }}-m2-${{ hashFiles('backend/pom.xml') }}
         restore-keys: ${{ runner.os }}-m2
 
+    # UPDATED: Pointed Maven to the backend folder
     - name: Run tests
-      run: mvn test
+      run: mvn -f backend/pom.xml test
       env:
         SPRING_DATASOURCE_URL: jdbc:mysql://localhost:3306/meetone_test
         SPRING_DATASOURCE_USERNAME: meetone
         SPRING_DATASOURCE_PASSWORD: meetonepass
 
+    # UPDATED: Pointed test reporter to the backend target folder
     - name: Generate test report
       uses: dorny/test-reporter@v1
       if: success() || failure()
       with:
         name: Maven Tests
-        path: target/surefire-reports/*.xml
+        path: backend/target/surefire-reports/*.xml
         reporter: java-junit
 
   build:
@@ -76,11 +84,12 @@ jobs:
       uses: actions/cache@v3
       with:
         path: ~/.m2
-        key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+        key: ${{ runner.os }}-m2-${{ hashFiles('backend/pom.xml') }}
         restore-keys: ${{ runner.os }}-m2
 
+    # UPDATED: Pointed Maven build to the backend folder
     - name: Build application
-      run: mvn clean package -DskipTests
+      run: mvn -f backend/pom.xml clean package -DskipTests
 
     - name: Build Docker image
       run: |
