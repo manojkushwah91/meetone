@@ -77,10 +77,11 @@ jobs:
     - name: Build application
       run: mvn -f backend/pom.xml clean package -DskipTests
 
+    # 🟢 UPDATED: Injected Docker Hub Username into the tags
     - name: Build Docker image
       run: |
-        docker build -f docker/Dockerfile.backend -t meetone-backend:${{ github.sha }} .
-        docker tag meetone-backend:${{ github.sha }} meetone-backend:latest
+        docker build -f docker/Dockerfile.backend -t ${{ secrets.DOCKER_USERNAME }}/meetone-backend:${{ github.sha }} .
+        docker tag ${{ secrets.DOCKER_USERNAME }}/meetone-backend:${{ github.sha }} ${{ secrets.DOCKER_USERNAME }}/meetone-backend:latest
 
     - name: Log in to Docker Hub
       if: github.event_name != 'pull_request'
@@ -89,8 +90,9 @@ jobs:
         username: ${{ secrets.DOCKER_USERNAME }}
         password: ${{ secrets.DOCKER_PASSWORD }}
 
+    # 🟢 UPDATED: Pushing to your specific Docker Hub repository
     - name: Push Docker image
       if: github.event_name != 'pull_request'
       run: |
-        docker push meetone-backend:${{ github.sha }}
-        docker push meetone-backend:latest
+        docker push ${{ secrets.DOCKER_USERNAME }}/meetone-backend:${{ github.sha }}
+        docker push ${{ secrets.DOCKER_USERNAME }}/meetone-backend:latest
