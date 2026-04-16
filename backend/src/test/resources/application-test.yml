@@ -1,0 +1,52 @@
+server:
+  port: 0  # Random port for testing
+
+spring:
+  application:
+    name: meetone-backend
+  
+  # H2 in-memory database for testing
+  datasource:
+    url: jdbc:h2:mem:testdb
+    username: sa
+    password: 
+    driver-class-name: org.h2.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        format_sql: false
+  
+  # Disable security for simpler testing
+  security:
+    jwt:
+      secret: test-secret-key-for-testing-only-256-bits-minimum
+      expiration: 3600000  # 1 hour for testing
+
+# Disable unnecessary features for testing
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+# Management endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+# Minimal logging for tests
+logging:
+  level:
+    com.meetone: WARN
+    org.springframework.security: WARN
+    org.hibernate: WARN
