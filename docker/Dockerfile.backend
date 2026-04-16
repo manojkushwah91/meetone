@@ -10,8 +10,8 @@ COPY backend/src ./src
 # Build the application
 RUN mvn clean package -DskipTests
 
-# Use OpenJDK 17 runtime image
-FROM openjdk:17-jre-slim
+# Use Eclipse Temurin 17 runtime image (Alpine for smaller size)
+FROM eclipse-temurin:17-jre-alpine
 
 WORKDIR /app
 
