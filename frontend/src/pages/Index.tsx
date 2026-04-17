@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { Users, MapPin, Clock, Shield, ArrowRight, Coffee } from "lucide-react";
+import { Users, MapPin, Clock, Shield, ArrowRight, Coffee, LayoutDashboard } from "lucide-react";
 import heroCafe from "@/assets/hero-cafe.jpg";
 import WalletBalance from "@/components/WalletBalance";
+import { useAuth } from "@/contexts/AuthContext";
 
 const steps = [
   {
@@ -24,22 +25,56 @@ const steps = [
 ];
 
 const Index = () => {
+  const { user, logout } = useAuth();
+
+  const scrollToHowItWorks = () => {
+    document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
     <div className="min-h-screen">
       {/* Navigation */}
       <nav className="absolute top-0 left-0 right-0 z-10 container mx-auto px-4 pt-6">
-        <div className="flex justify-between items-center">
-          <div className="text-2xl font-bold text-primary-foreground">
+        <div className="flex justify-between items-center gap-4 flex-wrap">
+          <Link to="/" className="text-2xl font-bold text-primary-foreground">
             MeetOne
-          </div>
-          <div className="flex gap-4 items-center">
-            <WalletBalance />
-            <Button variant="ghost" size="sm" className="text-primary-foreground hover:bg-primary-foreground/10" asChild>
-              <Link to="/login">Sign In</Link>
-            </Button>
-            <Button variant="accent" size="sm" asChild>
-              <Link to="/register">Sign Up</Link>
-            </Button>
+          </Link>
+          <div className="flex gap-3 items-center flex-wrap justify-end">
+            <Link
+              to="/discovery"
+              className="text-sm font-medium text-primary-foreground/90 hover:text-primary-foreground"
+            >
+              Discover
+            </Link>
+            {user && (
+              <Link
+                to="/dashboard"
+                className="text-sm font-medium text-primary-foreground/90 hover:text-primary-foreground inline-flex items-center gap-1"
+              >
+                <LayoutDashboard className="h-4 w-4" />
+                Dashboard
+              </Link>
+            )}
+            {user && <WalletBalance />}
+            {!user ? (
+              <>
+                <Button variant="ghost" size="sm" className="text-primary-foreground hover:bg-primary-foreground/10" asChild>
+                  <Link to="/login">Sign In</Link>
+                </Button>
+                <Button variant="accent" size="sm" asChild>
+                  <Link to="/register">Sign Up</Link>
+                </Button>
+              </>
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10"
+                onClick={() => logout()}
+              >
+                Log out
+              </Button>
+            )}
           </div>
         </div>
       </nav>
@@ -85,9 +120,11 @@ const Index = () => {
                 </Link>
               </Button>
               <Button
+                type="button"
                 variant="outline"
                 size="lg"
                 className="bg-primary-foreground/10 backdrop-blur-sm border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/20 hover:text-primary-foreground rounded-xl h-auto py-3 text-base"
+                onClick={scrollToHowItWorks}
               >
                 How it Works
               </Button>
@@ -97,7 +134,7 @@ const Index = () => {
       </section>
 
       {/* How It Works */}
-      <section className="py-24 bg-background">
+      <section id="how-it-works" className="py-24 bg-background scroll-mt-20">
         <div className="container mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}

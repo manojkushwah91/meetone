@@ -8,16 +8,18 @@ public class AuthResponse {
     private String email;
     private String fullName;
     private String role;
-    
+    private String imageUrl;
+
     // Constructors
     public AuthResponse() {}
-    
-    public AuthResponse(String token, Long userId, String email, String fullName, String role) {
+
+    public AuthResponse(String token, Long userId, String email, String fullName, String role, String imageUrl) {
         this.token = token;
         this.userId = userId;
         this.email = email;
         this.fullName = fullName;
         this.role = role;
+        this.imageUrl = imageUrl;
     }
     
     // Getters and Setters
@@ -67,5 +69,13 @@ public class AuthResponse {
     
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 }

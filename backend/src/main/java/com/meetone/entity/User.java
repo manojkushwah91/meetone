@@ -43,7 +43,11 @@ public class User {
     
     @Column(name = "phone_number")
     private String phoneNumber;
-    
+
+    /** Profile photo URL (optional; placeholder until upload e.g. Cloudinary). */
+    @Column(name = "image_url")
+    private String imageUrl;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
     
@@ -135,7 +139,15 @@ public class User {
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
     }
-    
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }

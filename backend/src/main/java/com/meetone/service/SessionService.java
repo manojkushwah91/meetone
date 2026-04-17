@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -35,10 +36,12 @@ public class SessionService {
                 .collect(Collectors.toList());
     }
 
-    public List<SessionResponse> getCompanionSessions(Long companionId) {
-        return sessionRepository.findByCompanionIdOrderByCreatedAtDesc(companionId).stream()
-                .map(this::convertToResponse)
-                .collect(Collectors.toList());
+    public List<SessionResponse> getCompanionSessions(Long userId) {
+        return companionRepository.findByUser_Id(userId)
+                .map(companion -> sessionRepository.findByCompanionIdOrderByCreatedAtDesc(companion.getId()).stream()
+                        .map(this::convertToResponse)
+                        .collect(Collectors.toList()))
+                .orElse(Collections.emptyList());
     }
 
     @Transactional
@@ -92,14 +95,40 @@ public class SessionService {
     }
 
     @Transactional
-    public SessionResponse updateSessionStatus(Long sessionId, Session.SessionStatus status, Long currentUserId) {
+    public SessionResponse updateSessionStatus(Long sessionId, Session.SessionStatus newStatus, Long currentUserId) {
         Session session = sessionRepository.findById(sessionId)
                 .orElseThrow(() -> new RuntimeException("Session not found"));
         assertSessionParticipant(session, currentUserId);
 
-        session.setStatus(status);
+        Session.SessionStatus current = session.getStatus();
+        validateStatusTransition(current, newStatus);
+
+        session.setStatus(newStatus);
         Session updatedSession = sessionRepository.save(session);
         return convertToResponse(updatedSession);
+    }
+
+    private void validateStatusTransition(Session.SessionStatus current, Session.SessionStatus next) {
+        if (current == next) {
+            return;
+        }
+        switch (current) {
+            case BOOKED:
+                if (next != Session.SessionStatus.ACTIVE && next != Session.SessionStatus.CANCELLED) {
+                    throw new IllegalArgumentException("From BOOKED you can only move to ACTIVE or CANCELLED");
+                }
+                break;
+            case ACTIVE:
+                if (next != Session.SessionStatus.COMPLETED) {
+                    throw new IllegalArgumentException("From ACTIVE you can only complete the session");
+                }
+                break;
+            case COMPLETED:
+            case CANCELLED:
+                throw new IllegalArgumentException("Session is already finished");
+            default:
+                throw new IllegalArgumentException("Invalid session status transition");
+        }
     }
 
     @Transactional(readOnly = true)

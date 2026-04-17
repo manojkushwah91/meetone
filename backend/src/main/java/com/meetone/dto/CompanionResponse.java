@@ -15,13 +15,15 @@ public class CompanionResponse {
     private Integer rate;
     private String avatarGradient;
     private Boolean isAvailable;
-    
+    /** Resolved avatar URL (user profile or placeholder). */
+    private String imageUrl;
+
     // Constructors
     public CompanionResponse() {}
-    
-    public CompanionResponse(Long id, String name, Integer age, String initials, List<String> tags, 
-                          String bio, Double rating, Integer sessions, Integer rate, 
-                          String avatarGradient, Boolean isAvailable) {
+
+    public CompanionResponse(Long id, String name, Integer age, String initials, List<String> tags,
+                             String bio, Double rating, Integer sessions, Integer rate,
+                             String avatarGradient, Boolean isAvailable, String imageUrl) {
         this.id = id;
         this.name = name;
         this.age = age;
@@ -33,6 +35,7 @@ public class CompanionResponse {
         this.rate = rate;
         this.avatarGradient = avatarGradient;
         this.isAvailable = isAvailable;
+        this.imageUrl = imageUrl;
     }
     
     // Getters and Setters
@@ -122,5 +125,13 @@ public class CompanionResponse {
     
     public void setIsAvailable(Boolean isAvailable) {
         this.isAvailable = isAvailable;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 }

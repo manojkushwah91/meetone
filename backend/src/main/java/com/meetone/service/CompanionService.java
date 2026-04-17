@@ -10,18 +10,22 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static com.meetone.config.MeetOneConstants.DEFAULT_AVATAR_URL;
+
 @Service
 @RequiredArgsConstructor
 public class CompanionService {
 
     private final CompanionRepository companionRepository;
 
+    @Transactional(readOnly = true)
     public List<CompanionResponse> getAllCompanions() {
         return companionRepository.findAvailableCompanions().stream()
                 .map(this::convertToResponse)
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public List<CompanionResponse> searchCompanions(String search) {
         if (search == null || search.trim().isEmpty()) {
             return getAllCompanions();
@@ -31,6 +35,7 @@ public class CompanionService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public CompanionResponse getCompanionById(Long id) {
         Companion companion = companionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Companion not found"));
@@ -44,6 +49,7 @@ public class CompanionService {
     }
 
     private CompanionResponse convertToResponse(Companion companion) {
+        String imageUrl = resolveAvatarUrl(companion);
         return new CompanionResponse(
                 companion.getId(),
                 companion.getName(),
@@ -55,7 +61,18 @@ public class CompanionService {
                 companion.getSessions(),
                 companion.getRate(),
                 companion.getAvatarGradient(),
-                companion.getIsAvailable()
+                companion.getIsAvailable(),
+                imageUrl
         );
+    }
+
+    private static String resolveAvatarUrl(Companion companion) {
+        if (companion.getUser() != null) {
+            String u = companion.getUser().getImageUrl();
+            if (u != null && !u.isBlank()) {
+                return u;
+            }
+        }
+        return DEFAULT_AVATAR_URL;
     }
 }

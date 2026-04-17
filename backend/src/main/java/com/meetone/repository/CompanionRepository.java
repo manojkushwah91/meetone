@@ -7,9 +7,12 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface CompanionRepository extends JpaRepository<Companion, Long> {
+
+    Optional<Companion> findByUser_Id(Long userId);
     
     @Query("SELECT c FROM Companion c WHERE c.isAvailable = true")
     List<Companion> findAvailableCompanions();

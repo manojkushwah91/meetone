@@ -1,6 +1,6 @@
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Shield, QrCode, Clock, MapPin, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Shield, QrCode, Clock, MapPin, AlertTriangle, CheckCircle2, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { apiService, type Companion, type Session } from "@/services/api";
@@ -107,7 +107,7 @@ const ActiveSession = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen pt-24 flex items-center justify-center text-muted-foreground">
+      <div className="min-h-screen pb-16 flex items-center justify-center text-muted-foreground py-12">
         Loading session...
       </div>
     );
@@ -115,14 +115,19 @@ const ActiveSession = () => {
 
   if (!companion || !session) {
     return (
-      <div className="min-h-screen pt-24 flex items-center justify-center text-muted-foreground">
-        Session not found.
+      <div className="min-h-screen pb-16 flex flex-col items-center justify-center text-muted-foreground gap-4 py-12">
+        <p>Session not found.</p>
+        <Button variant="outline" asChild>
+          <Link to="/dashboard">Back to dashboard</Link>
+        </Button>
       </div>
     );
   }
 
+  const companionImg = companion.imageUrl || "https://i.pravatar.cc/150?img=1";
+
   return (
-    <div className="min-h-screen pt-24 pb-16 bg-background">
+    <div className="min-h-screen pb-16 bg-background py-8">
       <div className="container mx-auto px-4 max-w-lg">
         <motion.div
           initial={{ opacity: 0, y: 15 }}
@@ -150,23 +155,24 @@ const ActiveSession = () => {
           className="bg-card rounded-2xl border border-border/60 p-6 mb-6"
         >
           <div className="flex items-center gap-4 mb-4">
-            <div
-              className="w-12 h-12 rounded-xl flex items-center justify-center font-bold"
-              style={{ background: companion.avatarGradient, color: "white" }}
-            >
-              {companion.initials}
-            </div>
+            <img
+              src={companionImg}
+              alt=""
+              className="w-12 h-12 rounded-xl object-cover ring-1 ring-border/60"
+            />
             <div>
               <h3 className="font-semibold text-card-foreground">{companion.name}</h3>
               <p className="text-sm text-muted-foreground flex items-center gap-1">
-                <MapPin className="h-3 w-3" /> {session.venueName || 'Venue'}
+                <MapPin className="h-3 w-3" /> {session.venueName || "Venue"}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 text-sm text-muted-foreground bg-secondary/60 rounded-xl px-4 py-2.5">
             <Clock className="h-4 w-4 text-accent" />
-            <span>Today · 1 Hour Session · ₹{companion.rate}</span>
+            <span>
+              1 hour · ₹{Math.round(Number(companion.rate))}
+            </span>
           </div>
         </motion.div>
 
@@ -226,10 +232,16 @@ const ActiveSession = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-center gap-2 text-sm text-primary font-medium mb-2">
+            <div className="flex items-center justify-center gap-2 text-sm text-primary font-medium mb-4">
               <CheckCircle2 className="h-4 w-4" />
               Both arrived safely
             </div>
+            <Button variant="hero" className="w-full rounded-xl" asChild>
+              <Link to={`/chat/${session.id}`}>
+                <MessageCircle className="mr-2 h-5 w-5" />
+                Open chat
+              </Link>
+            </Button>
           </motion.div>
         )}
 

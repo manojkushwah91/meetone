@@ -1,8 +1,10 @@
 package com.meetone.service;
 
+import com.meetone.config.MeetOneConstants;
 import com.meetone.dto.AuthRequest;
 import com.meetone.dto.AuthResponse;
 import com.meetone.dto.RegisterRequest;
+import com.meetone.dto.UserProfileResponse;
 import com.meetone.entity.User;
 import com.meetone.entity.Wallet;
 import com.meetone.entity.Companion;
@@ -43,6 +45,7 @@ public class AuthService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setPhoneNumber(request.getPhoneNumber());
         user.setRole(request.getRole());
+        user.setImageUrl(MeetOneConstants.DEFAULT_AVATAR_URL);
 
         User savedUser = userRepository.save(user);
 
@@ -85,7 +88,8 @@ public class AuthService {
                 savedUser.getId(),
                 savedUser.getEmail(),
                 savedUser.getFullName(),
-                savedUser.getRole().name()
+                savedUser.getRole().name(),
+                savedUser.getImageUrl()
         );
     }
 
@@ -110,7 +114,25 @@ public class AuthService {
                 user.getId(),
                 user.getEmail(),
                 user.getFullName(),
-                user.getRole().name()
+                user.getRole().name(),
+                user.getImageUrl()
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public UserProfileResponse getCurrentUserProfile(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        return new UserProfileResponse(
+                user.getId(),
+                user.getFullName(),
+                user.getEmail(),
+                user.getRole().name(),
+                user.getPhoneNumber(),
+                user.getImageUrl() != null && !user.getImageUrl().isBlank()
+                        ? user.getImageUrl()
+                        : MeetOneConstants.DEFAULT_AVATAR_URL,
+                user.getCreatedAt()
         );
     }
 }

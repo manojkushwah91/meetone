@@ -9,6 +9,8 @@ import Wallet from "./pages/Wallet";
 import Dashboard from "./pages/Dashboard";
 import Chat from "./pages/Chat";
 import NotFound from "./pages/NotFound";
+import AppLayout from "./components/AppLayout";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
   return (
@@ -16,12 +18,21 @@ function App() {
       <Route path="/" element={<Index />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      <Route path="/discovery" element={<Discovery />} />
-      <Route path="/booking" element={<Booking />} />
-      <Route path="/session/:id" element={<ActiveSession />} />
-      <Route path="/dashboard" element={<Dashboard />} />
-      <Route path="/wallet" element={<Wallet />} />
-      <Route path="/chat/:id" element={<Chat />} />
+
+      <Route element={<AppLayout />}>
+        <Route path="/discovery" element={<Discovery />} />
+      </Route>
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/wallet" element={<Wallet />} />
+          <Route path="/booking/:companionId" element={<Booking />} />
+          <Route path="/session/:id" element={<ActiveSession />} />
+          <Route path="/chat/:id" element={<Chat />} />
+        </Route>
+      </Route>
+
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

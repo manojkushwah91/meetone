@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import CompanionCard from "@/components/CompanionCard";
 import { useState, useEffect } from "react";
 import { apiService, type Companion } from "@/services/api";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const Discovery = () => {
   const [search, setSearch] = useState("");
@@ -12,17 +13,16 @@ const Discovery = () => {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetchCompanions();
+    void fetchCompanions();
   }, []);
 
   const fetchCompanions = async () => {
     try {
       setError("");
       const data = await apiService.getCompanions();
-      setCompanions(data);
-    } catch (error) {
-      console.error("Error fetching companions:", error);
-      setError("Could not load companions. Check your connection and try again.");
+      setCompanions(Array.isArray(data) ? data : []);
+    } catch {
+      setError("Could not load companions. Check that the API is running and try again.");
     } finally {
       setLoading(false);
     }
@@ -31,12 +31,12 @@ const Discovery = () => {
   const filtered = companions.filter(
     (c) =>
       c.name.toLowerCase().includes(search.toLowerCase()) ||
-      c.tags.some((t) => t.toLowerCase().includes(search.toLowerCase()))
+      (c.tags ?? []).some((t) => t.toLowerCase().includes(search.toLowerCase()))
   );
 
   return (
-    <div className="min-h-screen pt-24 pb-16 bg-background">
-      <div className="container mx-auto px-4">
+    <div className="min-h-screen pb-16 bg-background">
+      <div className="container mx-auto px-4 py-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -68,8 +68,19 @@ const Discovery = () => {
         )}
 
         {loading ? (
-          <div className="text-center py-20 text-muted-foreground">
-            Loading companions...
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-80 rounded-2xl" />
+            ))}
+          </div>
+        ) : companions.length === 0 ? (
+          <div className="text-center py-20 rounded-2xl border border-border/60 bg-card/50 px-6">
+            <p className="text-foreground font-medium mb-2">No companions in the catalog yet</p>
+            <p className="text-muted-foreground text-sm max-w-md mx-auto">
+              The list comes from your backend. Start the API and ensure companion profiles exist (for example,
+              the first run seeds demo companions when the database is empty). Ask your team to add companions if
+              this is a shared environment.
+            </p>
           </div>
         ) : (
           <>
@@ -81,7 +92,7 @@ const Discovery = () => {
 
             {filtered.length === 0 && (
               <div className="text-center py-20 text-muted-foreground">
-                No companions found. Try a different search.
+                No companions match your search. Try different keywords.
               </div>
             )}
           </>

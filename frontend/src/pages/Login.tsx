@@ -1,16 +1,21 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiService } from "@/services/api";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
+  const from = (location.state as { from?: string } | null)?.from || "/dashboard";
+
   const [formData, setFormData] = useState({
     email: "",
-    password: ""
+    password: "",
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -24,16 +29,16 @@ const Login = () => {
     try {
       const data = await apiService.login(formData.email, formData.password);
       if (data?.token) {
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('user', JSON.stringify({
+        login(data.token, {
           id: data.userId,
           email: data.email,
           fullName: data.fullName,
-          role: data.role,
-        }));
-        navigate('/discovery');
+          role: data.role === "COMPANION" ? "COMPANION" : "USER",
+          imageUrl: data.imageUrl,
+        });
+        navigate(from, { replace: true });
       } else {
-        setError('Login failed');
+        setError("Login failed");
       }
     } catch (err: unknown) {
       const ax = err as { response?: { data?: { message?: string } } };
@@ -51,7 +56,7 @@ const Login = () => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
   };
 
@@ -64,7 +69,6 @@ const Login = () => {
           transition={{ duration: 0.5 }}
           className="bg-card rounded-2xl border border-border/60 p-8"
         >
-          {/* Back Button */}
           <Link
             to="/"
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors"
@@ -72,7 +76,6 @@ const Login = () => {
             <ArrowLeft className="h-4 w-4" /> Back to Home
           </Link>
 
-          {/* Header */}
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-card-foreground mb-2">
               Welcome Back
@@ -82,16 +85,13 @@ const Login = () => {
             </p>
           </div>
 
-          {/* Error Message */}
           {error && (
             <div className="mb-6 p-4 bg-destructive/10 border border-destructive/20 rounded-xl text-destructive text-sm">
               {error}
             </div>
           )}
 
-          {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Email */}
             <div>
               <label className="block text-sm font-medium text-card-foreground mb-2">
                 Email
@@ -110,7 +110,6 @@ const Login = () => {
               </div>
             </div>
 
-            {/* Password */}
             <div>
               <label className="block text-sm font-medium text-card-foreground mb-2">
                 Password
@@ -136,20 +135,14 @@ const Login = () => {
               </div>
             </div>
 
-            {/* Submit Button */}
-            <Button
-              type="submit"
-              className="w-full rounded-xl h-12"
-              disabled={loading}
-            >
+            <Button type="submit" className="w-full rounded-xl h-12" disabled={loading}>
               {loading ? "Signing in..." : "Sign In"}
             </Button>
           </form>
 
-          {/* Footer */}
           <div className="text-center mt-6">
             <p className="text-muted-foreground text-sm">
-              Don't have an account?{" "}
+              Don&apos;t have an account?{" "}
               <Link to="/register" className="text-accent hover:text-accent/80 font-medium">
                 Sign up
               </Link>

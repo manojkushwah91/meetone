@@ -9,5 +9,6 @@ describe("apiService", () => {
     expect(typeof apiService.getCompanionById).toBe("function");
     expect(typeof apiService.createSession).toBe("function");
     expect(typeof apiService.getWallet).toBe("function");
+    expect(typeof apiService.getMe).toBe("function");
   });
 });

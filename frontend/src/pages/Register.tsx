@@ -5,15 +5,18 @@ import { ArrowLeft, Mail, Lock, Eye, EyeOff, User, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiService } from "@/services/api";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Register = () => {
   const navigate = useNavigate();
+  const { login } = useAuth();
+
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
     password: "",
     phoneNumber: "",
-    role: "USER"
+    role: "USER",
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -32,16 +35,16 @@ const Register = () => {
         formData.phoneNumber
       );
       if (data?.token) {
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('user', JSON.stringify({
+        login(data.token, {
           id: data.userId,
           email: data.email,
           fullName: data.fullName,
-          role: data.role,
-        }));
-        navigate('/discovery');
+          role: data.role === "COMPANION" ? "COMPANION" : "USER",
+          imageUrl: data.imageUrl,
+        });
+        navigate("/dashboard", { replace: true });
       } else {
-        setError('Registration failed');
+        setError("Registration failed");
       }
     } catch (err: unknown) {
       const ax = err as { response?: { data?: { message?: string } } };
@@ -59,7 +62,7 @@ const Register = () => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
   };
 
@@ -72,7 +75,6 @@ const Register = () => {
           transition={{ duration: 0.5 }}
           className="bg-card rounded-2xl border border-border/60 p-8"
         >
-          {/* Back Button */}
           <Link
             to="/"
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors"
@@ -80,7 +82,6 @@ const Register = () => {
             <ArrowLeft className="h-4 w-4" /> Back to Home
           </Link>
 
-          {/* Header */}
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-card-foreground mb-2">
               Join MeetOne
@@ -90,16 +91,13 @@ const Register = () => {
             </p>
           </div>
 
-          {/* Error Message */}
           {error && (
             <div className="mb-6 p-4 bg-destructive/10 border border-destructive/20 rounded-xl text-destructive text-sm">
               {error}
             </div>
           )}
 
-          {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Full Name */}
             <div>
               <label className="block text-sm font-medium text-card-foreground mb-2">
                 Full Name
@@ -118,7 +116,6 @@ const Register = () => {
               </div>
             </div>
 
-            {/* Email */}
             <div>
               <label className="block text-sm font-medium text-card-foreground mb-2">
                 Email
@@ -137,7 +134,6 @@ const Register = () => {
               </div>
             </div>
 
-            {/* Phone Number */}
             <div>
               <label className="block text-sm font-medium text-card-foreground mb-2">
                 Phone Number
@@ -156,7 +152,6 @@ const Register = () => {
               </div>
             </div>
 
-            {/* Password */}
             <div>
               <label className="block text-sm font-medium text-card-foreground mb-2">
                 Password
@@ -183,17 +178,11 @@ const Register = () => {
               </div>
             </div>
 
-            {/* Submit Button */}
-            <Button
-              type="submit"
-              className="w-full rounded-xl h-12 mt-6"
-              disabled={loading}
-            >
+            <Button type="submit" className="w-full rounded-xl h-12 mt-6" disabled={loading}>
               {loading ? "Creating Account..." : "Create Account"}
             </Button>
           </form>
 
-          {/* Footer */}
           <div className="text-center mt-6">
             <p className="text-muted-foreground text-sm">
               Already have an account?{" "}
