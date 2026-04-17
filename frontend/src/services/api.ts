@@ -1,4 +1,46 @@
-const API_BASE_URL = 'http://localhost:8081/api';
+import axios from 'axios';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+
+// Create Axios instance
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Add JWT interceptor to automatically attach token
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// Add response interceptor for error handling
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      const url = `${error.config?.baseURL ?? ''}${error.config?.url ?? ''}`;
+      const isAuthRequest =
+        url.includes('/auth/login') || url.includes('/auth/register');
+      if (!isAuthRequest) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/login';
+      }
+    }
+    return Promise.reject(error);
+  }
+);
 
 export interface ApiResponse<T> {
   data?: T;
@@ -19,8 +61,8 @@ export interface Wallet {
   id: number;
   userId: number;
   balance: number;
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Session {
@@ -41,9 +83,10 @@ export interface Message {
   id: number;
   sessionId: number;
   senderId: number;
+  senderName?: string;
   content: string;
   timestamp: string;
-  createdAt: string;
+  createdAt?: string;
 }
 
 export interface Companion {
@@ -61,120 +104,74 @@ export interface Companion {
 }
 
 class ApiService {
-  private getAuthHeaders(): Record<string, string> {
-    const token = localStorage.getItem('token');
-    return {
-      'Content-Type': 'application/json',
-      ...(token && { 'Authorization': `Bearer ${token}` })
-    };
-  }
-
-  private async handleResponse<T>(response: Response): Promise<T> {
-    if (!response.ok) {
-      const error = await response.text();
-      throw new Error(error || `HTTP error! status: ${response.status}`);
-    }
-    return response.json();
-  }
-
   // Authentication
   async login(email: string, password: string) {
-    const response = await fetch(`${API_BASE_URL}/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
-    });
-    return this.handleResponse<{ token: string; user: User }>(response);
+    const response = await api.post('/auth/login', { email, password });
+    return response.data;
   }
 
   async register(fullName: string, email: string, password: string, phoneNumber: string) {
-    const response = await fetch(`${API_BASE_URL}/auth/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fullName, email, password, phoneNumber, role: 'USER' })
-    });
-    return this.handleResponse<{ token: string; user: User }>(response);
+    const response = await api.post('/auth/register', { fullName, email, password, phoneNumber, role: 'USER' });
+    return response.data;
   }
 
   // Wallet
   async getWallet(): Promise<Wallet> {
-    const response = await fetch(`${API_BASE_URL}/wallet`, {
-      headers: this.getAuthHeaders()
-    });
-    return this.handleResponse<Wallet>(response);
+    const response = await api.get('/wallet');
+    return response.data;
   }
 
   async addBalance(amount: number): Promise<Wallet> {
-    const response = await fetch(`${API_BASE_URL}/wallet/add`, {
-      method: 'POST',
-      headers: this.getAuthHeaders(),
-      body: JSON.stringify({ amount })
-    });
-    return this.handleResponse<Wallet>(response);
+    const response = await api.post('/wallet/add', { amount });
+    return response.data;
   }
 
   async payAmount(amount: number): Promise<Wallet> {
-    const response = await fetch(`${API_BASE_URL}/wallet/pay`, {
-      method: 'POST',
-      headers: this.getAuthHeaders(),
-      body: JSON.stringify({ amount })
-    });
-    return this.handleResponse<Wallet>(response);
+    const response = await api.post('/wallet/pay', { amount });
+    return response.data;
   }
 
   // Companions
   async getCompanions(): Promise<Companion[]> {
-    const response = await fetch(`${API_BASE_URL}/companions`);
-    return this.handleResponse<Companion[]>(response);
+    const response = await api.get('/companions');
+    return response.data;
+  }
+
+  async getCompanionById(id: number): Promise<Companion> {
+    const response = await api.get(`/companions/${id}`);
+    return response.data;
   }
 
   // Sessions
-  async createSession(companionId: number, startTime: string, endTime: string, location: string, venueName: string, venueAddress?: string): Promise<Session> {
-    const response = await fetch(`${API_BASE_URL}/sessions`, {
-      method: 'POST',
-      headers: this.getAuthHeaders(),
-      body: JSON.stringify({ companionId, startTime, endTime, location, venueName, venueAddress })
-    });
-    return this.handleResponse<Session>(response);
+  async createSession(companionId: number, startTime: string, endTime: string, venueName: string, venueAddress?: string): Promise<Session> {
+    const response = await api.post('/sessions', { companionId, startTime, endTime, venueName, venueAddress });
+    return response.data;
   }
 
   async getUserSessions(): Promise<Session[]> {
-    const response = await fetch(`${API_BASE_URL}/sessions/user`, {
-      headers: this.getAuthHeaders()
-    });
-    return this.handleResponse<Session[]>(response);
+    const response = await api.get('/sessions/user');
+    return response.data;
   }
 
   async getSessionById(id: number): Promise<Session> {
-    const response = await fetch(`${API_BASE_URL}/sessions/${id}`, {
-      headers: this.getAuthHeaders()
-    });
-    return this.handleResponse<Session>(response);
+    const response = await api.get(`/sessions/${id}`);
+    return response.data;
   }
 
   async updateSessionStatus(id: number, status: Session['status']): Promise<Session> {
-    const response = await fetch(`${API_BASE_URL}/sessions/${id}/status?status=${status}`, {
-      method: 'PUT',
-      headers: this.getAuthHeaders()
-    });
-    return this.handleResponse<Session>(response);
+    const response = await api.put(`/sessions/${id}/status?status=${status}`);
+    return response.data;
   }
 
   // Messages
   async sendMessage(sessionId: number, content: string): Promise<Message> {
-    const response = await fetch(`${API_BASE_URL}/messages`, {
-      method: 'POST',
-      headers: this.getAuthHeaders(),
-      body: JSON.stringify({ sessionId, content })
-    });
-    return this.handleResponse<Message>(response);
+    const response = await api.post('/messages', { sessionId, content });
+    return response.data;
   }
 
   async getSessionMessages(sessionId: number): Promise<Message[]> {
-    const response = await fetch(`${API_BASE_URL}/messages/session/${sessionId}`, {
-      headers: this.getAuthHeaders()
-    });
-    return this.handleResponse<Message[]>(response);
+    const response = await api.get(`/messages/session/${sessionId}`);
+    return response.data;
   }
 }
 

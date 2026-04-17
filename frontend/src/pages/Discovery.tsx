@@ -3,25 +3,13 @@ import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import CompanionCard from "@/components/CompanionCard";
 import { useState, useEffect } from "react";
-
-interface Companion {
-  id: number;
-  name: string;
-  age: number;
-  initials: string;
-  tags: string[];
-  bio: string;
-  rating: number;
-  sessions: number;
-  rate: number;
-  avatarGradient: string;
-  isAvailable: boolean;
-}
+import { apiService, type Companion } from "@/services/api";
 
 const Discovery = () => {
   const [search, setSearch] = useState("");
   const [companions, setCompanions] = useState<Companion[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     fetchCompanions();
@@ -29,11 +17,12 @@ const Discovery = () => {
 
   const fetchCompanions = async () => {
     try {
-      const response = await fetch('/api/companions');
-      const data = await response.json();
+      setError("");
+      const data = await apiService.getCompanions();
       setCompanions(data);
     } catch (error) {
-      console.error('Error fetching companions:', error);
+      console.error("Error fetching companions:", error);
+      setError("Could not load companions. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -71,6 +60,12 @@ const Discovery = () => {
             />
           </div>
         </motion.div>
+
+        {error && (
+          <div className="mb-6 p-4 rounded-xl border border-destructive/30 bg-destructive/10 text-destructive text-sm">
+            {error}
+          </div>
+        )}
 
         {loading ? (
           <div className="text-center py-20 text-muted-foreground">

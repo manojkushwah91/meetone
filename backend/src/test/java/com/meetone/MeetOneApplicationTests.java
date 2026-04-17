@@ -11,7 +11,7 @@ import org.springframework.test.context.ActiveProfiles;
     "spring.datasource.password=",
     "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
     "spring.jpa.hibernate.ddl-auto=create-drop",
-    "spring.security.jwt.secret=test-secret-key-for-testing-only-256-bits-minimum"
+    "spring.security.jwt.secret=SGVsbG9Xb3JsZFRoaXNJQURldmVsb3BtZW50U2VjcmV0MTIzNDU2Nzg5MA=="
 })
 @ActiveProfiles("test")
 class MeetOneApplicationTests {

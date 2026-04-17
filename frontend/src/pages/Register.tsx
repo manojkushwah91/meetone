@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, Mail, Lock, Eye, EyeOff, User, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { apiService } from "@/services/api";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -24,25 +25,32 @@ const Register = () => {
     setError("");
 
     try {
-      const response = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData)
-      });
-
-      if (response.ok) {
-        const data = await response.json();
+      const data = await apiService.register(
+        formData.fullName,
+        formData.email,
+        formData.password,
+        formData.phoneNumber
+      );
+      if (data?.token) {
         localStorage.setItem('token', data.token);
-        localStorage.setItem('user', JSON.stringify(data.user));
+        localStorage.setItem('user', JSON.stringify({
+          id: data.userId,
+          email: data.email,
+          fullName: data.fullName,
+          role: data.role,
+        }));
         navigate('/discovery');
       } else {
-        const errorData = await response.json();
-        setError(errorData.message || 'Registration failed');
+        setError('Registration failed');
       }
-    } catch (err) {
-      setError('Network error. Please try again.');
+    } catch (err: unknown) {
+      const ax = err as { response?: { data?: { message?: string } } };
+      const msg = ax.response?.data?.message;
+      setError(
+        typeof msg === "string" && msg.length > 0
+          ? msg
+          : "Registration failed. Please verify details and try again."
+      );
     } finally {
       setLoading(false);
     }

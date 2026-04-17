@@ -1,25 +1,28 @@
-# Use Maven image for multi-stage build
-FROM maven:3.9.4-eclipse-temurin-17 AS build
+# Build stage
+FROM node:20-alpine AS build
 
 WORKDIR /app
 
-# Copy pom.xml and download dependencies
-COPY pom.xml .
-COPY src ./src
+COPY frontend/package*.json ./
+RUN npm ci
 
-# Build the application
-RUN mvn clean package -DskipTests
+COPY frontend/ ./
 
-# Use OpenJDK 17 runtime image
-FROM openjdk:17-jre-slim
+# Vite bakes env at build time — set when building the image (see docker-compose build.args).
+ARG VITE_API_BASE_URL=http://localhost:8081/api
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+
+RUN npm run build
+
+# Runtime stage
+FROM node:20-alpine
 
 WORKDIR /app
 
-# Copy the built jar from the build stage
-COPY --from=build /app/target/meetone-backend-1.0.0.jar app.jar
+RUN npm install -g serve
+COPY --from=build /app/dist ./dist
 
-# Expose port 8080
-EXPOSE 8080
+ENV PORT=4173
+EXPOSE 4173
 
-# Run the application
-ENTRYPOINT ["java", "-jar", "app.jar"]
+CMD ["sh", "-c", "serve -s dist -l ${PORT}"]

@@ -2,33 +2,81 @@ import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Shield, QrCode, Clock, MapPin, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { companions, cafes } from "@/mocks";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { apiService, type Companion, type Session } from "@/services/api";
 
 const TOTAL_SECONDS = 60 * 60; // 60 min
 
 const ActiveSession = () => {
   const { id } = useParams();
-  const companion = companions.find((c) => c.id === id);
-  const cafe = cafes[0];
+  const completionSentRef = useRef(false);
+
+  useEffect(() => {
+    completionSentRef.current = false;
+  }, [id]);
+
+  const [session, setSession] = useState<Session | null>(null);
+  const [companion, setCompanion] = useState<Companion | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [actionError, setActionError] = useState("");
 
   const [started, setStarted] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(TOTAL_SECONDS);
   const [ended, setEnded] = useState(false);
 
+  const fetchSessionData = useCallback(async () => {
+    if (!id) return;
+    try {
+      const sessionData = await apiService.getSessionById(parseInt(id, 10));
+      setSession(sessionData);
+      const companionData = await apiService.getCompanionById(sessionData.companionId);
+      setCompanion(companionData);
+      if (sessionData.status === "ACTIVE") {
+        setStarted(true);
+      }
+      if (sessionData.status === "COMPLETED" || sessionData.status === "CANCELLED") {
+        setEnded(true);
+      }
+    } catch (error) {
+      console.error("Error fetching session data:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    void fetchSessionData();
+  }, [fetchSessionData]);
+
+  const completeSession = useCallback(async () => {
+    if (!id || completionSentRef.current) return;
+    completionSentRef.current = true;
+    setActionError("");
+    try {
+      const updated = await apiService.updateSessionStatus(parseInt(id, 10), "COMPLETED");
+      setSession(updated);
+    } catch (e) {
+      console.error(e);
+      completionSentRef.current = false;
+      setActionError("Could not update session status.");
+    }
+  }, [id]);
+
   useEffect(() => {
     if (!started || ended) return;
     const interval = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          setEnded(true);
-          return 0;
-        }
-        return prev - 1;
-      });
+      setSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
     return () => clearInterval(interval);
   }, [started, ended]);
+
+  useEffect(() => {
+    if (!started || ended || secondsLeft !== 0) return;
+    void (async () => {
+      await completeSession();
+      setEnded(true);
+    })();
+  }, [secondsLeft, started, ended, completeSession]);
 
   const formatTime = useCallback((s: number) => {
     const m = Math.floor(s / 60);
@@ -38,7 +86,34 @@ const ActiveSession = () => {
 
   const progress = ((TOTAL_SECONDS - secondsLeft) / TOTAL_SECONDS) * 100;
 
-  if (!companion) {
+  const handleStartSession = async () => {
+    if (!id) return;
+    setActionError("");
+    try {
+      const updated = await apiService.updateSessionStatus(parseInt(id, 10), "ACTIVE");
+      setSession(updated);
+      setSecondsLeft(TOTAL_SECONDS);
+      setStarted(true);
+    } catch (e) {
+      console.error(e);
+      setActionError("Could not start session. Please try again.");
+    }
+  };
+
+  const handleEndSession = async () => {
+    await completeSession();
+    setEnded(true);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen pt-24 flex items-center justify-center text-muted-foreground">
+        Loading session...
+      </div>
+    );
+  }
+
+  if (!companion || !session) {
     return (
       <div className="min-h-screen pt-24 flex items-center justify-center text-muted-foreground">
         Session not found.
@@ -54,6 +129,11 @@ const ActiveSession = () => {
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-8"
         >
+          {actionError && (
+            <p className="mb-4 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-xl px-4 py-3">
+              {actionError}
+            </p>
+          )}
           <h1 className="text-2xl font-bold text-foreground mb-1">
             {ended ? "Session Complete!" : started ? "Session in Progress" : "Your Upcoming Session"}
           </h1>
@@ -79,7 +159,7 @@ const ActiveSession = () => {
             <div>
               <h3 className="font-semibold text-card-foreground">{companion.name}</h3>
               <p className="text-sm text-muted-foreground flex items-center gap-1">
-                <MapPin className="h-3 w-3" /> {cafe.name}, {cafe.area}
+                <MapPin className="h-3 w-3" /> {session.venueName || 'Venue'}
               </p>
             </div>
           </div>
@@ -105,7 +185,7 @@ const ActiveSession = () => {
             <p className="text-sm text-muted-foreground mb-6">
               Scan your Companion's QR code at the cafe to verify arrival and start the timer.
             </p>
-            <Button variant="hero" className="w-full" onClick={() => setStarted(true)}>
+            <Button variant="hero" className="w-full" onClick={() => void handleStartSession()}>
               <Shield className="mr-2 h-5 w-5" />
               Start Session
             </Button>
@@ -165,7 +245,7 @@ const ActiveSession = () => {
               We hope you had a wonderful conversation!
             </p>
             <Button variant="accent" asChild>
-              <Link to="/discover">Book Another Session</Link>
+              <Link to="/discovery">Book Another Session</Link>
             </Button>
           </motion.div>
         )}
@@ -180,7 +260,7 @@ const ActiveSession = () => {
             <Button
               variant="emergency"
               className="w-full rounded-2xl h-14 text-lg"
-              onClick={() => setEnded(true)}
+              onClick={() => void handleEndSession()}
             >
               <AlertTriangle className="mr-2 h-5 w-5" />
               Emergency / End Session

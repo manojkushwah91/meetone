@@ -31,21 +31,12 @@ const Dashboard = () => {
     }
   };
 
-  const filterSessions = (status: Session['status']) => {
-    return sessions.filter(session => {
-      const now = new Date();
-      const sessionTime = new Date(session.startTime);
-      
-      if (status === 'BOOKED' || status === 'ACTIVE') {
-        return sessionTime > now && (session.status === 'BOOKED' || session.status === 'ACTIVE');
-      } else {
-        return sessionTime <= now || session.status === 'COMPLETED' || session.status === 'CANCELLED';
-      }
-    });
-  };
-
-  const upcomingSessions = filterSessions('BOOKED').concat(filterSessions('ACTIVE'));
-  const pastSessions = filterSessions('COMPLETED').concat(filterSessions('CANCELLED'));
+  const upcomingSessions = sessions.filter(
+    (s) => s.status === 'BOOKED' || s.status === 'ACTIVE'
+  );
+  const pastSessions = sessions.filter(
+    (s) => s.status === 'COMPLETED' || s.status === 'CANCELLED'
+  );
 
   const getStatusColor = (status: Session['status']) => {
     switch (status) {
@@ -108,7 +99,7 @@ const Dashboard = () => {
               <WalletIcon className="h-8 w-8 text-accent" />
               <span className="text-sm text-muted-foreground">Balance</span>
             </div>
-            <p className="text-2xl font-bold text-card-foreground">${wallet?.balance || 0}</p>
+            <p className="text-2xl font-bold text-card-foreground">₹{wallet?.balance || 0}</p>
             <p className="text-xs text-muted-foreground mt-1">Available for bookings</p>
           </div>
 
@@ -218,7 +209,7 @@ const Dashboard = () => {
                         )}
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                           <TrendingUp className="h-4 w-4" />
-                          ${session.totalCost}
+                          ₹{session.totalCost}
                         </div>
                       </div>
                     </div>

@@ -18,11 +18,10 @@ spring:
       ddl-auto: create-drop
     show-sql: false
   
-  # Disable security for simpler testing
   security:
     jwt:
-      secret: test-secret-key-for-testing-only-256-bits-minimum
-      expiration: 3600000  # 1 hour for testing
+      secret: SGVsbG9Xb3JsZFRoaXNJQURldmVsb3BtZW50U2VjcmV0MTIzNDU2Nzg5MA==
+      expiration: 3600000
 
 # Disable unnecessary features for testing
 springdoc:

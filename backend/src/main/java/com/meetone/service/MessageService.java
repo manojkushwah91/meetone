@@ -9,8 +9,10 @@ import com.meetone.repository.MessageRepository;
 import com.meetone.repository.SessionRepository;
 import com.meetone.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -23,10 +25,22 @@ public class MessageService {
     private final SessionRepository sessionRepository;
     private final UserRepository userRepository;
 
-    public List<MessageResponse> getMessagesBySessionId(Long sessionId) {
+    @Transactional(readOnly = true)
+    public List<MessageResponse> getMessagesBySessionId(Long sessionId, Long currentUserId) {
+        Session session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new RuntimeException("Session not found"));
+        assertSessionParticipant(session, currentUserId);
         return messageRepository.findBySessionIdOrderByTimestampAsc(sessionId).stream()
                 .map(this::convertToResponse)
                 .collect(Collectors.toList());
+    }
+
+    private void assertSessionParticipant(Session session, Long userId) {
+        boolean isBooker = session.getUser().getId().equals(userId);
+        boolean isCompanionUser = session.getCompanion().getUser().getId().equals(userId);
+        if (!isBooker && !isCompanionUser) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You do not have access to this session");
+        }
     }
 
     @Transactional
@@ -37,10 +51,10 @@ public class MessageService {
         User sender = userRepository.findById(senderId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        // Verify user is part of the session
-        if (!session.getUser().getId().equals(senderId) && 
-            !session.getCompanion().getUser().getId().equals(senderId)) {
-            throw new RuntimeException("User is not part of this session");
+        assertSessionParticipant(session, senderId);
+
+        if (session.getStatus() != Session.SessionStatus.ACTIVE) {
+            throw new IllegalArgumentException("Messages can only be sent during an active session");
         }
 
         Message message = new Message();

@@ -1,13 +1,34 @@
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, MapPin, Clock, Star, CreditCard, Wallet as WalletIcon } from "lucide-react";
+import { ArrowLeft, MapPin, Clock, Star, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { cafes, timeSlots } from "@/mocks";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { apiService, type Companion, type Wallet as WalletData } from "@/services/api";
+
+// Temporary hardcoded data - in a real app, these would come from the backend
+const cafes = [
+  {
+    id: "1",
+    name: "The Brew Room",
+    area: "Koramangala, Bangalore",
+    address: "123, 5th Block, Koramangala",
+  },
+  {
+    id: "2",
+    name: "Café Mosaic",
+    area: "Indiranagar, Bangalore",
+    address: "45, 12th Main, Indiranagar",
+  },
+];
+
+const timeSlots = [
+  "10:00 AM", "11:00 AM", "12:00 PM",
+  "1:00 PM", "2:00 PM", "3:00 PM",
+  "4:00 PM", "5:00 PM", "6:00 PM",
+];
 
 const Booking = () => {
   const navigate = useNavigate();
@@ -68,8 +89,13 @@ const Booking = () => {
     try {
       // Calculate session end time (1 hour duration)
       const startTime = new Date(date);
-      const [hours, minutes] = time.split(':');
-      startTime.setHours(parseInt(hours), parseInt(minutes));
+      const [clockPart, meridiem] = time.split(" ");
+      const [hourStr, minuteStr] = clockPart.split(":");
+      let hour = parseInt(hourStr, 10);
+      const minutes = parseInt(minuteStr, 10);
+      if (meridiem === "PM" && hour !== 12) hour += 12;
+      if (meridiem === "AM" && hour === 12) hour = 0;
+      startTime.setHours(hour, minutes, 0, 0);
       const endTime = new Date(startTime.getTime() + 60 * 60 * 1000); // 1 hour later
 
       // Check if user has sufficient balance
@@ -84,13 +110,9 @@ const Booking = () => {
         selectedCompanion.id,
         startTime.toISOString(),
         endTime.toISOString(),
-        selectedCafe.address,
         selectedCafe.name,
         selectedCafe.address
       );
-
-      // Process payment from wallet
-      await apiService.payAmount(selectedCompanion.rate);
 
       // Navigate to active session
       navigate(`/session/${session.id}`);
@@ -104,7 +126,7 @@ const Booking = () => {
     <div className="min-h-screen pt-24 pb-16 bg-background">
       <div className="container mx-auto px-4 max-w-2xl">
         <Link
-          to="/discover"
+          to="/discovery"
           className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" /> Back to Discovery

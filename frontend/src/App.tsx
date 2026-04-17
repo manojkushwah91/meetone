@@ -11,7 +11,6 @@ import Chat from "./pages/Chat";
 import NotFound from "./pages/NotFound";
 
 function App() {
-  console.log("App component rendering");
   return (
     <Routes>
       <Route path="/" element={<Index />} />
@@ -19,7 +18,7 @@ function App() {
       <Route path="/register" element={<Register />} />
       <Route path="/discovery" element={<Discovery />} />
       <Route path="/booking" element={<Booking />} />
-      <Route path="/session" element={<ActiveSession />} />
+      <Route path="/session/:id" element={<ActiveSession />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/wallet" element={<Wallet />} />
       <Route path="/chat/:id" element={<Chat />} />

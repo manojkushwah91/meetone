@@ -1,22 +1,21 @@
 version: '3.8'
 
 services:
-  # MySQL Database
-  mysql:
-    image: mysql:8.0
-    container_name: meetone-mysql
+  postgres:
+    image: postgres:16-alpine
+    container_name: meetone-postgres
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-meetone}
-      MYSQL_USER: ${MYSQL_USER:-meetone}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-meetone}
+      POSTGRES_USER: ${POSTGRES_USER:-meetone}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-meetone}
     ports:
-      - "3306:3306"
+      - "5432:5432"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      timeout: 20s
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-meetone} -d ${POSTGRES_DB:-meetone}"]
+      interval: 5s
+      timeout: 5s
       retries: 10
 
   # Backend API
@@ -26,15 +25,17 @@ services:
       dockerfile: docker/Dockerfile.backend
     container_name: meetone-backend
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-meetone}?createDatabaseIfNotExist=true
-      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-meetone}
-      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-meetone}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-meetone}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-meetone}
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      JWT_SECRET: ${JWT_SECRET}
+      JWT_SECRET: ${JWT_SECRET:-SGVsbG9Xb3JsZFRoaXNJQURldmVsb3BtZW50U2VjcmV0MTIzNDU2Nzg5MA==}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
     ports:
-      - "8080:8080"
+      - "8081:8081"
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
     networks:
       - meetone-network
@@ -44,18 +45,18 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile.frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8081/api}
     container_name: meetone-frontend
-    environment:
-      VITE_API_URL: http://localhost:8080/api
     ports:
-      - "5173:80"
+      - "5173:4173"
     depends_on:
       - backend
     networks:
       - meetone-network
 
 volumes:
-  mysql_data:
+  postgres_data:
 
 networks:
   meetone-network:

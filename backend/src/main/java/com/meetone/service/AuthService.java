@@ -63,7 +63,14 @@ public class AuthService {
             companion.setSessions(0);
             companion.setTags(java.util.Arrays.asList("Social", "Events", "Conversation"));
             companion.setAvatarGradient("from-blue-400 to-purple-600");
-            companion.setInitials(savedUser.getFullName().substring(0, 2).toUpperCase());
+            String fullName = savedUser.getFullName() == null ? "" : savedUser.getFullName().trim();
+            if (fullName.length() >= 2) {
+                companion.setInitials(fullName.substring(0, 2).toUpperCase());
+            } else if (fullName.length() == 1) {
+                companion.setInitials(fullName.substring(0, 1).toUpperCase());
+            } else {
+                companion.setInitials("U");
+            }
             companion.setIsAvailable(true);
             companionRepository.save(companion);
         }

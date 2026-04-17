@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { apiService } from "@/services/api";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -21,25 +22,27 @@ const Login = () => {
     setError("");
 
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData)
-      });
-
-      if (response.ok) {
-        const data = await response.json();
+      const data = await apiService.login(formData.email, formData.password);
+      if (data?.token) {
         localStorage.setItem('token', data.token);
-        localStorage.setItem('user', JSON.stringify(data.user));
+        localStorage.setItem('user', JSON.stringify({
+          id: data.userId,
+          email: data.email,
+          fullName: data.fullName,
+          role: data.role,
+        }));
         navigate('/discovery');
       } else {
-        const errorData = await response.json();
-        setError(errorData.message || 'Login failed');
+        setError('Login failed');
       }
-    } catch (err) {
-      setError('Network error. Please try again.');
+    } catch (err: unknown) {
+      const ax = err as { response?: { data?: { message?: string } } };
+      const msg = ax.response?.data?.message;
+      setError(
+        typeof msg === "string" && msg.length > 0
+          ? msg
+          : "Invalid credentials or network issue. Please try again."
+      );
     } finally {
       setLoading(false);
     }

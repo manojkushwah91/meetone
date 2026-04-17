@@ -42,9 +42,9 @@ const WalletPage = () => {
 
     setAddingFunds(true);
     try {
-      const updatedWallet = await apiService.addBalance(parseFloat(amount));
+      const updatedWallet = await apiService.addBalance(Math.round(parseFloat(amount)));
       setWallet(updatedWallet);
-      setSuccess(`Successfully added $${amount} to your wallet`);
+      setSuccess(`Successfully added ₹${amount} to your wallet`);
       setAmount("");
     } catch (err) {
       setError("Failed to add funds. Please try again.");
@@ -107,7 +107,7 @@ const WalletPage = () => {
           <div className="grid md:grid-cols-2 gap-8">
             <div>
               <p className="text-white/80 text-sm mb-2">Current Balance</p>
-              <p className="text-5xl font-bold mb-4">${wallet.balance}</p>
+              <p className="text-5xl font-bold mb-4">₹{wallet.balance}</p>
               <div className="flex items-center gap-2 text-white/80 text-sm">
                 <TrendingUp className="h-4 w-4" />
                 <span>Ready for bookings</span>
@@ -129,7 +129,9 @@ const WalletPage = () => {
                   <span className="font-medium">Last Updated</span>
                 </div>
                 <p className="text-white/80 text-sm">
-                  {new Date(wallet.updatedAt).toLocaleDateString()}
+                  {wallet.updatedAt
+                    ? new Date(wallet.updatedAt).toLocaleDateString()
+                    : '—'}
                 </p>
               </div>
             </div>
@@ -163,7 +165,7 @@ const WalletPage = () => {
           <form onSubmit={handleAddFunds} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-card-foreground mb-2">
-                Amount (USD)
+                Amount (INR)
               </label>
               <Input
                 type="number"
@@ -187,7 +189,7 @@ const WalletPage = () => {
                   onClick={() => setAmount(presetAmount.toString())}
                   className="rounded-xl"
                 >
-                  ${presetAmount}
+                  ₹{presetAmount}
                 </Button>
               ))}
             </div>

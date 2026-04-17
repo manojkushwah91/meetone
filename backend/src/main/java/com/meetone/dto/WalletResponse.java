@@ -1,18 +1,24 @@
 package com.meetone.dto;
 
+import java.time.LocalDateTime;
+
 public class WalletResponse {
     
     private Long id;
     private Long userId;
     private Integer balance;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
     
     // Constructors
     public WalletResponse() {}
     
-    public WalletResponse(Long id, Long userId, Integer balance) {
+    public WalletResponse(Long id, Long userId, Integer balance, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.userId = userId;
         this.balance = balance;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
     }
     
     // Getters and Setters
@@ -38,5 +44,21 @@ public class WalletResponse {
     
     public void setBalance(Integer balance) {
         this.balance = balance;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

@@ -84,9 +84,14 @@ const Chat = () => {
   };
 
   const isCurrentUser = (message: Message) => {
-    // This would need to be compared with current user ID from auth context
-    // For now, we'll assume alternating messages
-    return messages.indexOf(message) % 2 === 0;
+    try {
+      const raw = localStorage.getItem("user");
+      if (!raw) return false;
+      const me = JSON.parse(raw) as { id?: number };
+      return me.id != null && message.senderId === me.id;
+    } catch {
+      return false;
+    }
   };
 
   if (loading) {

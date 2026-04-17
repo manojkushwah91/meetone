@@ -11,8 +11,10 @@ import com.meetone.repository.SessionRepository;
 import com.meetone.repository.UserRepository;
 import com.meetone.repository.WalletRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -41,6 +43,13 @@ public class SessionService {
 
     @Transactional
     public SessionResponse createSession(SessionRequest request, Long userId) {
+        if (request.getStartTime().isBefore(LocalDateTime.now().minusMinutes(2))) {
+            throw new IllegalArgumentException("Start time must be in the future");
+        }
+        if (!request.getEndTime().isAfter(request.getStartTime())) {
+            throw new IllegalArgumentException("End time must be after start time");
+        }
+
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
         
@@ -83,19 +92,30 @@ public class SessionService {
     }
 
     @Transactional
-    public SessionResponse updateSessionStatus(Long sessionId, Session.SessionStatus status) {
+    public SessionResponse updateSessionStatus(Long sessionId, Session.SessionStatus status, Long currentUserId) {
         Session session = sessionRepository.findById(sessionId)
                 .orElseThrow(() -> new RuntimeException("Session not found"));
-        
+        assertSessionParticipant(session, currentUserId);
+
         session.setStatus(status);
         Session updatedSession = sessionRepository.save(session);
         return convertToResponse(updatedSession);
     }
 
-    public SessionResponse getSessionById(Long id) {
+    @Transactional(readOnly = true)
+    public SessionResponse getSessionById(Long id, Long currentUserId) {
         Session session = sessionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Session not found"));
+        assertSessionParticipant(session, currentUserId);
         return convertToResponse(session);
+    }
+
+    private void assertSessionParticipant(Session session, Long userId) {
+        boolean isBooker = session.getUser().getId().equals(userId);
+        boolean isCompanionUser = session.getCompanion().getUser().getId().equals(userId);
+        if (!isBooker && !isCompanionUser) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You do not have access to this session");
+        }
     }
 
     private SessionResponse convertToResponse(Session session) {

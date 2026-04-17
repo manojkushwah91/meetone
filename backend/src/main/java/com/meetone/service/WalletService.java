@@ -49,7 +49,9 @@ public class WalletService {
         return new WalletResponse(
                 wallet.getId(),
                 wallet.getUser().getId(),
-                wallet.getBalance()
+                wallet.getBalance(),
+                wallet.getCreatedAt(),
+                wallet.getUpdatedAt()
         );
     }
 }
