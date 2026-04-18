@@ -45,7 +45,7 @@ public class SessionController {
         return ResponseEntity.ok(sessionService.getCompanionSessions(userId));
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id:\\d+}")
     @Operation(summary = "Get session by ID")
     public ResponseEntity<SessionResponse> getSessionById(
             @Parameter(description = "Session ID") 
@@ -54,7 +54,7 @@ public class SessionController {
         return ResponseEntity.ok(sessionService.getSessionById(id, userId));
     }
 
-    @PutMapping("/{id}/status")
+    @PutMapping("/{id:\\d+}/status")
     @Operation(summary = "Update session status")
     public ResponseEntity<SessionResponse> updateSessionStatus(
             @Parameter(description = "Session ID") 

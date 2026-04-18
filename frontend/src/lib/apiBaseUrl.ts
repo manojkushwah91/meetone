@@ -20,6 +20,10 @@ export function normalizeApiBaseUrl(raw: string | undefined): string {
   // Strip trailing slashes (except we will re-append /api when needed)
   base = base.replace(/\/+$/, "");
 
+  // If someone accidentally configures a deeper path (e.g. .../api/sessions),
+  // normalize to the API root to avoid double-pathing like /api/sessions/sessions/user.
+  base = base.replace(/\/api\/.+$/i, "/api");
+
   if (/^https?:\/\//i.test(base)) {
     if (base.endsWith("/api")) {
       return base;
