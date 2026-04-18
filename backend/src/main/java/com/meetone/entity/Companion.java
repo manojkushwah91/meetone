@@ -39,7 +39,7 @@ public class Companion {
     @Column(nullable = false)
     private Integer rate = 0;
     
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "companion_tags", joinColumns = @JoinColumn(name = "companion_id"))
     @Column(name = "tag")
     private List<String> tags;
