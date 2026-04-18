@@ -14,6 +14,7 @@ interface Props {
 
 const CompanionCard = ({ companion, index }: Props) => {
   const img = companion.imageUrl || PLACEHOLDER;
+  const hourly = Math.round(Number(companion.hourlyRate ?? companion.rate));
 
   return (
     <motion.div
@@ -60,7 +61,7 @@ const CompanionCard = ({ companion, index }: Props) => {
 
         <div className="flex items-center justify-between pt-4 border-t border-border/50">
           <div>
-            <span className="text-2xl font-bold text-card-foreground">₹{Math.round(Number(companion.rate))}</span>
+            <span className="text-2xl font-bold text-card-foreground">₹{hourly}</span>
             <span className="text-sm text-muted-foreground">/hr</span>
           </div>
           <Button variant="accent" size="sm" className="rounded-xl" asChild>

@@ -110,6 +110,15 @@ public class CompanionResponse {
     public void setRate(Integer rate) {
         this.rate = rate;
     }
+
+    /** Same as {@link #rate}; exposed as hourlyRate for API consumers. */
+    public Integer getHourlyRate() {
+        return rate;
+    }
+
+    public void setHourlyRate(Integer hourlyRate) {
+        this.rate = hourlyRate;
+    }
     
     public String getAvatarGradient() {
         return avatarGradient;

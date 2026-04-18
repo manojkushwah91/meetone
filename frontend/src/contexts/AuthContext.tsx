@@ -98,7 +98,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
       setUser(null);
-      navigate("/login", { replace: true });
+      const p = typeof window !== "undefined" ? window.location.pathname : "";
+      if (p !== "/login" && p !== "/register") {
+        navigate("/login", { replace: true });
+      }
     });
     setForbiddenHandler((msg) => {
       toast.error(msg);

@@ -6,7 +6,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
-import { apiService, type Companion, type Wallet as WalletData } from "@/services/api";
+import { apiService, getApiErrorMessage, type Companion, type Wallet as WalletData } from "@/services/api";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const cafes = [
@@ -61,8 +61,8 @@ const Booking = () => {
         const [c, w] = await Promise.all([apiService.getCompanionById(id), apiService.getWallet()]);
         setCompanion(c);
         setWallet(w);
-      } catch {
-        setLoadError("Could not load booking details.");
+      } catch (err) {
+        setLoadError(getApiErrorMessage(err, "Could not load booking details."));
       } finally {
         setLoading(false);
       }
@@ -92,6 +92,7 @@ const Booking = () => {
 
   const selectedCafe = cafes.find((c) => c.id === cafeId);
   const canProceed = Boolean(date && time && cafeId);
+  const companionRate = Math.round(Number(companion.hourlyRate ?? companion.rate));
 
   const handleConfirm = async () => {
     if (!companion || !date || !time || !selectedCafe || !wallet) return;
@@ -112,7 +113,7 @@ const Booking = () => {
         return;
       }
 
-      if (Math.round(Number(wallet.balance)) < Math.round(Number(companion.rate))) {
+      if (Math.round(Number(wallet.balance)) < companionRate) {
         alert("Insufficient balance. Add funds to your wallet first.");
         navigate("/wallet");
         return;
@@ -165,7 +166,7 @@ const Booking = () => {
                   <Star className="h-3.5 w-3.5 fill-accent text-accent" />
                   {companion.rating}
                 </span>
-                <span>₹{Math.round(Number(companion.rate))}/hr</span>
+                <span>₹{companionRate}/hr</span>
               </div>
             </div>
           </div>
@@ -265,7 +266,7 @@ const Booking = () => {
               </div>
               <div className="flex justify-between py-3">
                 <span className="font-semibold text-card-foreground">Total</span>
-                <span className="text-2xl font-bold text-accent">₹{Math.round(Number(companion.rate))}</span>
+                <span className="text-2xl font-bold text-accent">₹{companionRate}</span>
               </div>
             </div>
 

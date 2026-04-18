@@ -1,7 +1,8 @@
-import axios from "axios";
+import axios, { isAxiosError } from "axios";
+import { normalizeApiBaseUrl } from "@/lib/apiBaseUrl";
 
-/** Normalized API root (no trailing slash). Uses `VITE_API_BASE_URL` in all environments. */
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/$/, "");
+/** Normalized API root (no trailing slash). Set `VITE_API_BASE_URL` in production (Render URL + `/api`). */
+export const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -36,21 +37,31 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error.response?.status;
-    const url = `${error.config?.baseURL ?? ""}${error.config?.url ?? ""}`;
+    const cfg = error.config;
+    const pathPart = cfg?.url ?? "";
+    const basePart = cfg?.baseURL ?? "";
+    const url = `${basePart}${pathPart}`;
     const isAuthRequest =
-      url.includes("/auth/login") || url.includes("/auth/register");
+      pathPart.includes("/auth/login") ||
+      pathPart.includes("/auth/register") ||
+      url.includes("/auth/login") ||
+      url.includes("/auth/register");
 
     if (status === 401 && !isAuthRequest) {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
-      onUnauthorized?.();
+      const pathname =
+        typeof window !== "undefined" ? window.location.pathname : "";
+      if (pathname !== "/login" && pathname !== "/register") {
+        onUnauthorized?.();
+      }
     }
 
     if (status === 403) {
-      const raw = error.response?.data?.message;
+      const raw = error.response?.data as { message?: string } | undefined;
       const msg =
-        typeof raw === "string" && raw.length > 0
-          ? raw
+        typeof raw?.message === "string" && raw.message.length > 0
+          ? raw.message
           : "You do not have permission for this action.";
       onForbidden?.(msg);
     }
@@ -58,6 +69,26 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+/** Extracts a user-visible message from an API or network error (never silent). */
+export function getApiErrorMessage(error: unknown, fallback: string): string {
+  if (isAxiosError(error)) {
+    const data = error.response?.data as { message?: string } | undefined;
+    if (typeof data?.message === "string" && data.message.trim().length > 0) {
+      return data.message.trim();
+    }
+    if (error.code === "ERR_NETWORK" || error.message === "Network Error") {
+      return "Cannot reach the API. Check VITE_API_BASE_URL (must be your Render URL ending in /api), CORS, and that the backend is running.";
+    }
+    if (error.response?.status) {
+      return `${fallback} (HTTP ${error.response.status})`;
+    }
+  }
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  return fallback;
+}
 
 export interface ApiResponse<T> {
   data?: T;
@@ -126,7 +157,9 @@ export interface Companion {
   bio: string;
   rating: number;
   sessions: number;
+  /** Hourly rate in INR (integer); backend may also send `hourlyRate`. */
   rate: number;
+  hourlyRate?: number;
   avatarGradient: string;
   isAvailable: boolean;
   imageUrl?: string | null;

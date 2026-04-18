@@ -3,7 +3,7 @@ import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import CompanionCard from "@/components/CompanionCard";
 import { useState, useEffect } from "react";
-import { apiService, type Companion } from "@/services/api";
+import { apiService, getApiErrorMessage, type Companion } from "@/services/api";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const Discovery = () => {
@@ -21,8 +21,10 @@ const Discovery = () => {
       setError("");
       const data = await apiService.getCompanions();
       setCompanions(Array.isArray(data) ? data : []);
-    } catch {
-      setError("Could not load companions. Check that the API is running and try again.");
+    } catch (err) {
+      setError(
+        getApiErrorMessage(err, "Could not load companions.")
+      );
     } finally {
       setLoading(false);
     }

@@ -76,6 +76,28 @@ public class MeetOneDemoDataSeeder implements CommandLineRunner {
                 "Stand-up fan and movie buff — perfect if you are new in town and want a laugh.",
                 Arrays.asList("Movies", "Comedy", "City guide")
         );
+        seedCompanion(
+                "Ananya Reddy",
+                "ananya.companion@demo.meetone.local",
+                "https://i.pravatar.cc/150?img=47",
+                27,
+                549,
+                4.85,
+                95,
+                "Product designer who loves deep dives on creativity, careers, and Bangalore food spots.",
+                Arrays.asList("Design", "Careers", "Food")
+        );
+        seedCompanion(
+                "Rohan Verma",
+                "rohan.companion@demo.meetone.local",
+                "https://i.pravatar.cc/150?img=59",
+                30,
+                479,
+                4.75,
+                88,
+                "Former journalist: great listener for life updates, politics light, and weekend plans.",
+                Arrays.asList("News", "Listening", "Coffee chats")
+        );
     }
 
     private void seedCompanion(
