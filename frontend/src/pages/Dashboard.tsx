@@ -32,11 +32,16 @@ const Dashboard = () => {
   }, []);
 
   const fetchDashboardData = async () => {
+    if (!user?.id) {
+      setLoadError("User not authenticated");
+      setLoading(false);
+      return;
+    }
     setLoadError("");
     try {
       const [sessionsData, walletData] = await Promise.all([
-        apiService.getUserSessions(),
-        apiService.getWallet(),
+        apiService.getUserSessions(user.id),
+        apiService.getWallet(user.id),
       ]);
       setSessions(sessionsData);
       setWallet(walletData);
