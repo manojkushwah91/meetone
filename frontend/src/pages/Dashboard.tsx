@@ -12,7 +12,12 @@ import {
   Upload,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { apiService, type Session, type Wallet as WalletData } from "@/services/api";
+import {
+  apiService,
+  getApiErrorMessage,
+  type Session,
+  type Wallet as WalletData,
+} from "@/services/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -49,21 +54,23 @@ const Dashboard = () => {
       apiService.getWallet(),
     ]);
 
-    let hasAnyError = false;
+    const errorParts: string[] = [];
 
     if (sessionsResult.status === "fulfilled") {
       setSessions(sessionsResult.value);
     } else {
-      hasAnyError = true;
       setSessions([]);
+      const msg = getApiErrorMessage(sessionsResult.reason, "Could not load sessions.");
+      errorParts.push(`Sessions: ${msg}`);
       console.error("Failed to load sessions:", sessionsResult.reason);
     }
 
     if (walletResult.status === "fulfilled") {
       setWallet(walletResult.value);
     } else {
-      hasAnyError = true;
       setWallet(null);
+      const msg = getApiErrorMessage(walletResult.reason, "Could not load wallet.");
+      errorParts.push(`Wallet: ${msg}`);
       console.error("Failed to load wallet:", walletResult.reason);
     }
 
@@ -73,8 +80,8 @@ const Dashboard = () => {
       console.error("Failed to refresh profile:", err);
     }
 
-    if (hasAnyError) {
-      setLoadError("Some dashboard data could not be loaded. Please try again.");
+    if (errorParts.length > 0) {
+      setLoadError(errorParts.join(" "));
     }
 
     setLoading(false);

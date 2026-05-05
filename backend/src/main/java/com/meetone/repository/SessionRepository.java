@@ -1,8 +1,6 @@
 package com.meetone.repository;
 
 import com.meetone.entity.Session;
-import com.meetone.entity.User;
-import com.meetone.entity.Companion;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,10 +16,22 @@ public interface SessionRepository extends JpaRepository<Session, Long> {
     
     List<Session> findByCompanionId(Long companionId);
     
-    @Query("SELECT s FROM Session s WHERE s.user.id = :userId ORDER BY s.createdAt DESC")
+    @Query(
+            "SELECT DISTINCT s FROM Session s "
+                    + "LEFT JOIN FETCH s.user "
+                    + "LEFT JOIN FETCH s.companion c "
+                    + "LEFT JOIN FETCH c.user "
+                    + "WHERE s.user.id = :userId ORDER BY s.createdAt DESC"
+    )
     List<Session> findByUserIdOrderByCreatedAtDesc(@Param("userId") Long userId);
     
-    @Query("SELECT s FROM Session s WHERE s.companion.id = :companionId ORDER BY s.createdAt DESC")
+    @Query(
+            "SELECT DISTINCT s FROM Session s "
+                    + "LEFT JOIN FETCH s.user "
+                    + "LEFT JOIN FETCH s.companion c "
+                    + "LEFT JOIN FETCH c.user "
+                    + "WHERE s.companion.id = :companionId ORDER BY s.createdAt DESC"
+    )
     List<Session> findByCompanionIdOrderByCreatedAtDesc(@Param("companionId") Long companionId);
     
     @Query("SELECT s FROM Session s WHERE s.status = :status AND s.startTime <= :now AND s.endTime >= :now")
