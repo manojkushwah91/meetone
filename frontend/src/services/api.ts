@@ -26,7 +26,7 @@ api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
     if (token) {
-      const cleanToken = token.replace(/"/g, "");
+      const cleanToken = token.trim().replace(/^"+|"+$/g, "");
       config.headers.Authorization = `Bearer ${cleanToken}`;
     }
     return config;
@@ -202,8 +202,8 @@ class ApiService {
     return response.data;
   }
 
-  async getWallet(userId: number): Promise<Wallet> {
-    const response = await api.get(`/wallet?userId=${userId}`);
+  async getWallet(): Promise<Wallet> {
+    const response = await api.get("/wallet");
     return response.data;
   }
 
@@ -244,8 +244,8 @@ class ApiService {
     return response.data;
   }
 
-  async getUserSessions(userId: number): Promise<Session[]> {
-    const response = await api.get(`/sessions/user?userId=${userId}`);
+  async getUserSessions(): Promise<Session[]> {
+    const response = await api.get("/sessions/user");
     return response.data;
   }
 

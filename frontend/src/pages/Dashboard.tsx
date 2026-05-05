@@ -32,26 +32,52 @@ const Dashboard = () => {
   }, []);
 
   const fetchDashboardData = async () => {
-    if (!user?.id) {
+    const userId = user?.id;
+    if (!userId) {
       setLoadError("User not authenticated");
+      setSessions([]);
+      setWallet(null);
       setLoading(false);
       return;
     }
+
     setLoadError("");
+    setLoading(true);
+
+    const [sessionsResult, walletResult] = await Promise.allSettled([
+      apiService.getUserSessions(),
+      apiService.getWallet(),
+    ]);
+
+    let hasAnyError = false;
+
+    if (sessionsResult.status === "fulfilled") {
+      setSessions(sessionsResult.value);
+    } else {
+      hasAnyError = true;
+      setSessions([]);
+      console.error("Failed to load sessions:", sessionsResult.reason);
+    }
+
+    if (walletResult.status === "fulfilled") {
+      setWallet(walletResult.value);
+    } else {
+      hasAnyError = true;
+      setWallet(null);
+      console.error("Failed to load wallet:", walletResult.reason);
+    }
+
     try {
-      const [sessionsData, walletData] = await Promise.all([
-        apiService.getUserSessions(user.id),
-        apiService.getWallet(user.id),
-      ]);
-      setSessions(sessionsData);
-      setWallet(walletData);
       await refreshProfile();
     } catch (err) {
-      console.error("Failed to load dashboard data:", err);
-      setLoadError("Could not load dashboard. Please try again.");
-    } finally {
-      setLoading(false);
+      console.error("Failed to refresh profile:", err);
     }
+
+    if (hasAnyError) {
+      setLoadError("Some dashboard data could not be loaded. Please try again.");
+    }
+
+    setLoading(false);
   };
 
   const upcomingSessions = sessions.filter(
