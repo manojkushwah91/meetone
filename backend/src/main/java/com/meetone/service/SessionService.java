@@ -30,12 +30,14 @@ public class SessionService {
     private final CompanionRepository companionRepository;
     private final WalletRepository walletRepository;
 
+    @Transactional(readOnly = true)
     public List<SessionResponse> getUserSessions(Long userId) {
         return sessionRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
                 .map(this::convertToResponse)
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public List<SessionResponse> getCompanionSessions(Long userId) {
         return companionRepository.findByUser_Id(userId)
                 .map(companion -> sessionRepository.findByCompanionIdOrderByCreatedAtDesc(companion.getId()).stream()
@@ -148,14 +150,18 @@ public class SessionService {
     }
 
     private SessionResponse convertToResponse(Session session) {
+        Long resolvedUserId = session.getUser() != null ? session.getUser().getId() : null;
+        Long resolvedCompanionId = session.getCompanion() != null ? session.getCompanion().getId() : null;
+        String resolvedCompanionName = session.getCompanion() != null ? session.getCompanion().getName() : "Unknown";
+        String resolvedStatus = session.getStatus() != null ? session.getStatus().name() : Session.SessionStatus.BOOKED.name();
         return new SessionResponse(
                 session.getId(),
-                session.getUser().getId(),
-                session.getCompanion().getId(),
-                session.getCompanion().getName(),
+                resolvedUserId,
+                resolvedCompanionId,
+                resolvedCompanionName,
                 session.getStartTime(),
                 session.getEndTime(),
-                session.getStatus().name(),
+                resolvedStatus,
                 session.getTotalCost(),
                 session.getVenueName(),
                 session.getVenueAddress(),
